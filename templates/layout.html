@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CitizenConnect | Official City Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --navy: #1e3a5f;
+            --amber: #d4952a;
+            --off-white: #f8fafc;
+        }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--off-white);
+            color: var(--navy);
+        }
+        h1, h2, h3, h4, .mono {
+            font-family: 'Space Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: -0.025em;
+        }
+        .brutalist-card {
+            border: 2px solid var(--navy);
+            box-shadow: 4px 4px 0px 0px var(--navy);
+            border-radius: 0.125rem;
+        }
+        .brutalist-button {
+            border: 2px solid var(--navy);
+            background: var(--navy);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            font-family: 'Space Mono', monospace;
+            font-weight: bold;
+            border-radius: 0.125rem;
+        }
+        .brutalist-button:hover {
+            background: white;
+            color: var(--navy);
+            transform: translate(-2px, -2px);
+            box-shadow: 4px 4px 0px 0px var(--navy);
+        }
+        .brutalist-input {
+            border: 2px solid var(--navy);
+            padding: 0.75rem;
+            border-radius: 0.125rem;
+            width: 100%;
+        }
+        .brutalist-input:focus {
+            outline: none;
+            border-color: var(--amber);
+            box-shadow: 4px 4px 0px 0px var(--amber);
+        }
+        .bg-navy { background-color: var(--navy); }
+        .text-navy { color: var(--navy); }
+        .bg-amber { background-color: var(--amber); }
+        .text-amber { color: var(--amber); }
+        .border-navy { border-color: var(--navy); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <header class="border-b-4 border-navy bg-white sticky top-0 z-50">
+        <div class="container mx-auto px-4 h-20 flex items-center justify-between">
+            <a href="/" class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-navy flex items-center justify-center">
+                    <i data-lucide="shield-check" class="text-white w-6 h-6"></i>
+                </div>
+                <span class="text-2xl font-bold tracking-tighter mono">CitizenConnect</span>
+            </a>
+            <nav class="hidden md:flex items-center gap-8 font-bold uppercase text-sm tracking-tight">
+                <a href="/" class="hover:text-amber transition-colors">Home</a>
+                <a href="/submit" class="hover:text-amber transition-colors">Submit Request</a>
+                <a href="/track" class="hover:text-amber transition-colors">Track Status</a>
+                <a href="/transparency" class="hover:text-amber transition-colors">Transparency</a>
+            </nav>
+            <div class="flex items-center gap-4">
+                <a href="/admin/login" class="brutalist-button text-xs py-2 px-4 bg-white !text-navy">Admin Access</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-navy text-white py-12 border-t-4 border-amber mt-20">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-12">
+                <div class="col-span-2">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-8 h-8 bg-amber flex items-center justify-center">
+                            <i data-lucide="shield-check" class="text-navy w-5 h-5"></i>
+                        </div>
+                        <span class="text-xl font-bold tracking-tighter mono">CitizenConnect</span>
+                    </div>
+                    <p class="text-slate-300 max-w-md">
+                        The official municipal platform for community engagement and service request resolution. Empowering citizens through transparency and accountability.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-amber mb-6">Quick Links</h4>
+                    <ul class="space-y-3 uppercase text-xs font-bold tracking-widest">
+                        <li><a href="#" class="hover:underline">Contact City Hall</a></li>
+                        <li><a href="#" class="hover:underline">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:underline">Terms of Service</a></li>
+                        <li><a href="#" class="hover:underline">Accessibility</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-amber mb-6">Contact</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex items-center gap-2"><i data-lucide="phone" class="w-4 h-4"></i> 311 (Non-Emergency)</li>
+                        <li class="flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4"></i> support@cityconnect.gov</li>
+                        <li class="flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4"></i> 1 City Plaza, Municipal Square</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-12 pt-8 border-t border-slate-700 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-400">
+                <p>&copy; 2025 Municipal Digital Service. Inspired by NYC 311.</p>
+                <div class="flex gap-6 uppercase tracking-widest">
+                    <a href="#" class="hover:text-white">Twitter</a>
+                    <a href="#" class="hover:text-white">Facebook</a>
+                    <a href="#" class="hover:text-white">Instagram</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='store.js') }}"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

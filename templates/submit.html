@@ -1,0 +1,148 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<section class="py-16 bg-navy text-white border-b-4 border-amber">
+    <div class="container mx-auto px-4">
+        <h1 class="text-4xl md:text-6xl font-bold tracking-tighter mb-4">Submit Service Request</h1>
+        <p class="text-slate-300 max-w-2xl">Help us maintain city standards. Provide detailed information about your concern below. All reports are timestamped and assigned a unique reference number.</p>
+    </div>
+</section>
+
+<section class="py-20">
+    <div class="container mx-auto px-4">
+        <div class="flex flex-col lg:flex-row gap-16">
+            <!-- Form Column -->
+            <div class="lg:w-2/3">
+                <div class="brutalist-card bg-white p-8 md:p-12" id="form-container">
+                    <form id="submit-request-form" class="space-y-6">
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block mono text-xs font-bold uppercase mb-2 tracking-widest text-navy">Full Name</label>
+                                <input type="text" name="name" required class="brutalist-input" placeholder="Jane Doe">
+                            </div>
+                            <div>
+                                <label class="block mono text-xs font-bold uppercase mb-2 tracking-widest text-navy">Email Address</label>
+                                <input type="email" name="email" required class="brutalist-input" placeholder="jane@example.com">
+                            </div>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block mono text-xs font-bold uppercase mb-2 tracking-widest text-navy">Phone Number</label>
+                                <input type="tel" name="phone" required class="brutalist-input" placeholder="555-000-0000">
+                            </div>
+                            <div>
+                                <label class="block mono text-xs font-bold uppercase mb-2 tracking-widest text-navy">Request Category</label>
+                                <select name="category" required class="brutalist-input appearance-none bg-white">
+                                    <option value="" disabled selected>Select Category</option>
+                                    <option>Noise</option>
+                                    <option>Street/Sidewalk</option>
+                                    <option>Sanitation</option>
+                                    <option>Water System</option>
+                                    <option>Parking</option>
+                                    <option>Building/Housing</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block mono text-xs font-bold uppercase mb-2 tracking-widest text-navy">Borough</label>
+                                <select name="borough" required class="brutalist-input appearance-none bg-white">
+                                    <option value="" disabled selected>Select Borough</option>
+                                    <option>Manhattan</option>
+                                    <option>Brooklyn</option>
+                                    <option>Queens</option>
+                                    <option>Bronx</option>
+                                    <option>Staten Island</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block mono text-xs font-bold uppercase mb-2 tracking-widest text-navy">Specific Address</label>
+                                <input type="text" name="address" required class="brutalist-input" placeholder="123 Main St">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block mono text-xs font-bold uppercase mb-2 tracking-widest text-navy">Description of Issue</label>
+                            <textarea name="description" required rows="4" class="brutalist-input" placeholder="Please provide specific details..."></textarea>
+                        </div>
+
+                        <button type="submit" class="brutalist-button w-full bg-navy py-4 text-lg">Transmit Request</button>
+                    </form>
+                </div>
+                
+                <!-- Success Message (Hidden) -->
+                <div id="success-message" class="hidden brutalist-card bg-white p-12 text-center">
+                    <div class="w-20 h-20 bg-green-100 text-green-800 rounded-full flex items-center justify-center mx-auto mb-6 border-2 border-green-800">
+                        <i data-lucide="check" class="w-10 h-10"></i>
+                    </div>
+                    <h2 class="text-3xl font-bold mb-4">Request Transmitted</h2>
+                    <p class="text-slate-600 mb-8">Your request has been filed with the municipal server. Please record your reference number for tracking.</p>
+                    <div class="bg-navy p-6 inline-block brutalist-card text-white mb-8">
+                        <div class="text-xs mono uppercase opacity-60 mb-1">Reference Number</div>
+                        <div class="text-3xl font-bold mono tracking-widest" id="ref-number-display">SR-2025-XXXXX</div>
+                    </div>
+                    <div>
+                        <button onclick="location.reload()" class="brutalist-button bg-white !text-navy mr-4">Submit Another</button>
+                        <a href="/track" id="track-link" class="brutalist-button bg-amber border-amber !text-navy">Track Status</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar Column -->
+            <div class="lg:w-1/3 space-y-8">
+                <div class="brutalist-card bg-amber p-8">
+                    <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                        <i data-lucide="info" class="w-5 h-5"></i> What to Expect
+                    </h3>
+                    <ul class="space-y-4 text-sm font-medium">
+                        <li class="flex gap-3">
+                            <span class="bg-navy text-white w-5 h-5 flex-shrink-0 flex items-center justify-center text-[10px] mono">1</span>
+                            <span>Automated verification within 15 minutes of submission.</span>
+                        </li>
+                        <li class="flex gap-3">
+                            <span class="bg-navy text-white w-5 h-5 flex-shrink-0 flex items-center justify-center text-[10px] mono">2</span>
+                            <span>Manual department review and technician assignment within 24 hours.</span>
+                        </li>
+                        <li class="flex gap-3">
+                            <span class="bg-navy text-white w-5 h-5 flex-shrink-0 flex items-center justify-center text-[10px] mono">3</span>
+                            <span>Resolution timeline varies by category (Avg: 3-5 days).</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="brutalist-card bg-white p-8">
+                    <h3 class="text-xl font-bold mb-4">Citizen Rights</h3>
+                    <p class="text-sm opacity-70 leading-relaxed mb-4">
+                        Under municipal code section 44-B, all citizens have the right to a transparent resolution process.
+                    </p>
+                    <a href="#" class="text-xs uppercase font-bold tracking-widest underline hover:text-amber">Read Full Code</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('submit-request-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const data = Object.fromEntries(formData.entries());
+        
+        const result = window.CitizenStore.saveComplaint(data);
+        
+        // UI Transition
+        document.getElementById('form-container').classList.add('hidden');
+        document.getElementById('success-message').classList.remove('hidden');
+        document.getElementById('ref-number-display').textContent = result.id;
+        document.getElementById('track-link').href = `/track?ref=${result.id}`;
+        
+        // Scroll to success
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+</script>
+{% endblock %}

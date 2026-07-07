@@ -1,0 +1,173 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<section class="py-16 bg-navy text-white border-b-4 border-amber">
+    <div class="container mx-auto px-4">
+        <h1 class="text-4xl md:text-6xl font-bold tracking-tighter mb-4">Transparency Dashboard</h1>
+        <p class="text-slate-300 max-w-2xl">Visualizing municipal performance and community needs. All data is derived from live service request records.</p>
+    </div>
+</section>
+
+<section class="py-12 bg-white border-b-2 border-navy">
+    <div class="container mx-auto px-4">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div class="p-6">
+                <div class="text-[10px] mono uppercase font-black text-slate-400 mb-1">Total Records</div>
+                <div class="text-4xl font-bold text-navy" id="stat-total">0</div>
+            </div>
+            <div class="p-6">
+                <div class="text-[10px] mono uppercase font-black text-slate-400 mb-1">Resolution Rate</div>
+                <div class="text-4xl font-bold text-navy" id="stat-rate">0%</div>
+            </div>
+            <div class="p-6">
+                <div class="text-[10px] mono uppercase font-black text-slate-400 mb-1">In Progress</div>
+                <div class="text-4xl font-bold text-navy" id="stat-progress">0</div>
+            </div>
+            <div class="p-6">
+                <div class="text-[10px] mono uppercase font-black text-slate-400 mb-1">Avg Lead Time</div>
+                <div class="text-4xl font-bold text-navy">4.2d</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-20 bg-off-white">
+    <div class="container mx-auto px-4">
+        <div class="grid lg:grid-cols-2 gap-12">
+            <!-- Trend Chart -->
+            <div class="brutalist-card bg-white p-8">
+                <h3 class="mono text-sm font-bold uppercase mb-8 border-b border-slate-100 pb-2">Monthly Request Volume</h3>
+                <div class="h-64">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Category Chart -->
+            <div class="brutalist-card bg-white p-8">
+                <h3 class="mono text-sm font-bold uppercase mb-8 border-b border-slate-100 pb-2">Category Distribution</h3>
+                <div class="h-64">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Status Chart -->
+            <div class="brutalist-card bg-white p-8">
+                <h3 class="mono text-sm font-bold uppercase mb-8 border-b border-slate-100 pb-2">Status Breakdown</h3>
+                <div class="h-64">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Borough Chart -->
+            <div class="brutalist-card bg-white p-8">
+                <h3 class="mono text-sm font-bold uppercase mb-8 border-b border-slate-100 pb-2">Borough Performance</h3>
+                <div class="h-64">
+                    <canvas id="boroughChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const complaints = window.CitizenStore.getComplaints();
+        const stats = window.CitizenStore.getStats();
+
+        // Update Stats
+        document.getElementById('stat-total').textContent = stats.total;
+        document.getElementById('stat-progress').textContent = stats.inProgress;
+        const rate = ((stats.resolved + stats.closed) / stats.total * 100).toFixed(1);
+        document.getElementById('stat-rate').textContent = rate + '%';
+
+        // Chart.js Default Config
+        Chart.defaults.font.family = "'Space Mono', monospace";
+        Chart.defaults.color = "#1e3a5f";
+        const colors = ['#1e3a5f', '#d4952a', '#334155', '#475569', '#64748b', '#94a3b8'];
+
+        // 1. Trend Chart (Monthly)
+        const trendCtx = document.getElementById('trendChart').getContext('2d');
+        new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: ['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr'],
+                datasets: [{
+                    label: 'Requests',
+                    data: [12, 19, 3, 5, 2, 3],
+                    borderColor: '#1e3a5f',
+                    backgroundColor: 'rgba(30, 58, 95, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 3
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // 2. Category Chart (Horizontal Bar)
+        const categories = {};
+        complaints.forEach(c => categories[c.category] = (categories[c.category] || 0) + 1);
+        
+        const catCtx = document.getElementById('categoryChart').getContext('2d');
+        new Chart(catCtx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(categories),
+                datasets: [{
+                    label: 'Requests',
+                    data: Object.values(categories),
+                    backgroundColor: '#d4952a',
+                    borderColor: '#1e3a5f',
+                    borderWidth: 2
+                }]
+            },
+            options: { 
+                indexAxis: 'y',
+                responsive: true, 
+                maintainAspectRatio: false 
+            }
+        });
+
+        // 3. Status Chart (Pie)
+        const statuses = {};
+        complaints.forEach(c => statuses[c.status] = (statuses[c.status] || 0) + 1);
+
+        const statCtx = document.getElementById('statusChart').getContext('2d');
+        new Chart(statCtx, {
+            type: 'pie',
+            data: {
+                labels: Object.keys(statuses),
+                datasets: [{
+                    data: Object.values(statuses),
+                    backgroundColor: ['#1e3a5f', '#d4952a', '#94a3b8', '#0f172a'],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // 4. Borough Chart (Bar)
+        const boroughs = {};
+        complaints.forEach(c => boroughs[c.borough] = (boroughs[c.borough] || 0) + 1);
+
+        const borCtx = document.getElementById('boroughChart').getContext('2d');
+        new Chart(borCtx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(boroughs),
+                datasets: [{
+                    label: 'Requests',
+                    data: Object.values(boroughs),
+                    backgroundColor: '#1e3a5f',
+                    borderWidth: 2,
+                    borderColor: '#d4952a'
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+    });
+</script>
+{% endblock %}

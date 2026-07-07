@@ -1,0 +1,117 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="relative bg-navy overflow-hidden">
+    <div class="container mx-auto px-4 py-20 relative z-10 flex flex-col md:flex-row items-center gap-12">
+        <div class="md:w-1/2 text-white">
+            <div class="inline-block bg-amber text-navy px-3 py-1 font-bold mono text-sm mb-6">Official City Portal</div>
+            <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-none tracking-tighter">Your Voice,<br>Our Action.</h1>
+            <p class="text-xl text-slate-300 mb-8 max-w-lg">
+                Submit neighborhood requests, track their resolution in real-time, and view city-wide transparency data.
+            </p>
+            <div class="flex flex-wrap gap-4">
+                <a href="/submit" class="brutalist-button bg-amber border-amber !text-navy scale-110">Submit Request</a>
+                <a href="/track" class="brutalist-button bg-white !text-navy">Track Status</a>
+            </div>
+        </div>
+        <div class="md:w-1/2 relative">
+            <div class="brutalist-card bg-white p-2">
+                <img src="{{ url_for('static', filename='hero.png') }}" alt="City Skyline" class="w-full grayscale hover:grayscale-0 transition-all duration-700">
+            </div>
+            <!-- Floating Stat -->
+            <div class="absolute -bottom-6 -left-6 brutalist-card bg-amber p-6 hidden md:block">
+                <div class="mono text-navy font-bold text-4xl" id="total-requests">32</div>
+                <div class="text-xs uppercase font-bold tracking-widest text-navy opacity-80">Requests Resolved</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pattern Overlay -->
+    <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(var(--amber) 1px, transparent 0); background-size: 24px 24px;"></div>
+</section>
+
+</section>
+
+<!-- How it works -->
+<section class="py-24 bg-white">
+    <div class="container mx-auto px-4">
+        <div class="mb-16">
+            <h2 class="text-4xl font-bold mb-4">How it works</h2>
+            <div class="w-24 h-2 bg-amber"></div>
+        </div>
+        
+        <div class="grid md:grid-cols-4 gap-8">
+            <div class="brutalist-card p-8 group hover:bg-navy hover:text-white transition-colors">
+                <div class="w-12 h-12 bg-navy text-white flex items-center justify-center font-bold mono text-xl mb-6 group-hover:bg-amber group-hover:text-navy">01</div>
+                <h3 class="text-xl font-bold mb-4">Report</h3>
+                <p class="opacity-70">Identify an issue and provide details through our simple submission form.</p>
+            </div>
+            <div class="brutalist-card p-8 group hover:bg-navy hover:text-white transition-colors">
+                <div class="w-12 h-12 bg-navy text-white flex items-center justify-center font-bold mono text-xl mb-6 group-hover:bg-amber group-hover:text-navy">02</div>
+                <h3 class="text-xl font-bold mb-4">Verify</h3>
+                <p class="opacity-70">City officials review the request and assign it to the appropriate department.</p>
+            </div>
+            <div class="brutalist-card p-8 group hover:bg-navy hover:text-white transition-colors">
+                <div class="w-12 h-12 bg-navy text-white flex items-center justify-center font-bold mono text-xl mb-6 group-hover:bg-amber group-hover:text-navy">03</div>
+                <h3 class="text-xl font-bold mb-4">Resolve</h3>
+                <p class="opacity-70">Technicians are dispatched to address the concern and restore civic normalcy.</p>
+            </div>
+            <div class="brutalist-card p-8 group hover:bg-navy hover:text-white transition-colors">
+                <div class="w-12 h-12 bg-navy text-white flex items-center justify-center font-bold mono text-xl mb-6 group-hover:bg-amber group-hover:text-navy">04</div>
+                <h3 class="text-xl font-bold mb-4">Confirm</h3>
+                <p class="opacity-70">Receive notification once resolved and confirm your satisfaction with the result.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Resolved -->
+<section class="py-24 bg-off-white">
+    <div class="container mx-auto px-4">
+        <div class="flex justify-between items-end mb-16">
+            <div>
+                <h2 class="text-4xl font-bold mb-4">Recent Resolutions</h2>
+                <div class="w-24 h-2 bg-amber"></div>
+            </div>
+            <a href="/transparency" class="text-sm font-bold mono uppercase underline hover:text-amber">View Dashboard</a>
+        </div>
+        
+        <div class="grid md:grid-cols-3 gap-8" id="recent-resolutions">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const complaints = window.CitizenStore.getComplaints();
+        const resolved = complaints.filter(c => c.status === 'Resolved' || c.status === 'Closed').slice(0, 3);
+        const container = document.getElementById('recent-resolutions');
+        const totalEl = document.getElementById('total-requests');
+        
+        // Update total
+        totalEl.textContent = complaints.length;
+
+        resolved.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'brutalist-card bg-white p-6';
+            card.innerHTML = `
+                <div class="flex justify-between items-start mb-4">
+                    <span class="bg-navy text-white text-[10px] mono px-2 py-0.5 uppercase tracking-widest">${item.category}</span>
+                    <span class="bg-green-100 text-green-800 text-[10px] font-bold px-2 py-0.5 border border-green-800 uppercase">${item.status}</span>
+                </div>
+                <h4 class="text-lg font-bold mb-2">${item.borough}</h4>
+                <p class="text-sm text-slate-600 mb-6 line-clamp-2">${item.description}</p>
+                <div class="flex justify-between items-end border-t border-slate-100 pt-4">
+                    <div class="text-[10px] mono text-slate-400">REF: ${item.id}</div>
+                    <div class="text-[10px] font-bold uppercase">${new Date(item.createdAt).toLocaleDateString()}</div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    });
+</script>
+{% endblock %}

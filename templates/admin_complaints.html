@@ -1,0 +1,302 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<section class="border-b-4 border-navy bg-white">
+    <div class="container mx-auto px-4 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+            <span class="bg-navy text-white px-3 py-1 mono text-[10px] font-black uppercase">Admin Terminal</span>
+            <h1 class="text-xl font-bold mono">Complaint Management</h1>
+        </div>
+        <div class="flex items-center gap-6 font-bold text-xs uppercase tracking-tighter">
+            <a href="/admin/dashboard" class="hover:text-amber">Dashboard</a>
+            <a href="/admin/complaints" class="text-amber">Manage Complaints</a>
+            <button onclick="window.CitizenStore.logout()" class="text-red-500 hover:underline">Terminate Session</button>
+        </div>
+    </div>
+</section>
+
+<section class="py-12 bg-off-white min-h-screen">
+    <div class="container mx-auto px-4">
+        <!-- Filters -->
+        <div class="brutalist-card bg-white p-6 mb-8 flex flex-wrap gap-4 items-end">
+            <div class="flex-grow min-w-[300px]">
+                <label class="block mono text-[10px] font-black uppercase mb-1 tracking-widest text-navy">Search by ID or Description</label>
+                <input type="text" id="filter-search" class="brutalist-input !py-2" placeholder="SR-2025...">
+            </div>
+            <div>
+                <label class="block mono text-[10px] font-black uppercase mb-1 tracking-widest text-navy">Borough</label>
+                <select id="filter-borough" class="brutalist-input !py-2 !w-40 appearance-none bg-white">
+                    <option value="all">All Boroughs</option>
+                    <option>Manhattan</option>
+                    <option>Brooklyn</option>
+                    <option>Queens</option>
+                    <option>Bronx</option>
+                    <option>Staten Island</option>
+                </select>
+            </div>
+            <div>
+                <label class="block mono text-[10px] font-black uppercase mb-1 tracking-widest text-navy">Category</label>
+                <select id="filter-category" class="brutalist-input !py-2 !w-40 appearance-none bg-white">
+                    <option value="all">All Categories</option>
+                    <option>Noise</option>
+                    <option>Street/Sidewalk</option>
+                    <option>Sanitation</option>
+                    <option>Water System</option>
+                    <option>Parking</option>
+                    <option>Building/Housing</option>
+                </select>
+            </div>
+            <div>
+                <label class="block mono text-[10px] font-black uppercase mb-1 tracking-widest text-navy">Status</label>
+                <select id="filter-status" class="brutalist-input !py-2 !w-32 appearance-none bg-white">
+                    <option value="all">All</option>
+                    <option>Pending</option>
+                    <option>In Progress</option>
+                    <option>Resolved</option>
+                    <option>Closed</option>
+                </select>
+            </div>
+            <button onclick="renderTable()" class="brutalist-button py-2 bg-navy">Filter</button>
+        </div>
+
+        <!-- Table -->
+        <div class="brutalist-card bg-white overflow-hidden overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead class="bg-navy text-white mono text-[10px] font-black uppercase tracking-widest">
+                    <tr>
+                        <th class="p-4 border-r border-navy-light">Ref ID</th>
+                        <th class="p-4 border-r border-navy-light">Category</th>
+                        <th class="p-4 border-r border-navy-light">Location</th>
+                        <th class="p-4 border-r border-navy-light">Status</th>
+                        <th class="p-4 border-r border-navy-light">Submitted</th>
+                        <th class="p-4">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="complaints-table-body" class="text-sm">
+                    <!-- Populated by JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Detail Drawer (Sheet) -->
+<div id="drawer-overlay" class="fixed inset-0 bg-navy/60 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300">
+    <div id="drawer" class="absolute right-0 top-0 bottom-0 w-full max-w-xl bg-white border-l-4 border-navy transform translate-x-full transition-transform duration-300 shadow-2xl overflow-y-auto">
+        <div class="p-8 border-b-2 border-navy flex justify-between items-center bg-off-white">
+            <div>
+                <span id="drawer-id-label" class="mono text-[10px] font-black text-slate-400">SR-2025-XXXXX</span>
+                <h2 class="text-2xl font-bold">Complaint Detail</h2>
+            </div>
+            <button onclick="closeDrawer()" class="w-10 h-10 border-2 border-navy flex items-center justify-center hover:bg-red-500 hover:text-white transition-colors">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+        </div>
+
+        <div class="p-8 space-y-8">
+            <div class="grid grid-cols-2 gap-8">
+                <div>
+                    <label class="block mono text-[10px] uppercase font-black text-slate-400 tracking-widest mb-1">Status</label>
+                    <div id="drawer-status-pill" class="inline-block px-3 py-1 font-bold text-xs border-2 uppercase">Pending</div>
+                </div>
+                <div>
+                    <label class="block mono text-[10px] uppercase font-black text-slate-400 tracking-widest mb-1">Category</label>
+                    <div id="drawer-category" class="font-bold">Noise</div>
+                </div>
+            </div>
+
+            <div>
+                <label class="block mono text-[10px] uppercase font-black text-slate-400 tracking-widest mb-1">Complainant Info</label>
+                <div class="bg-off-white p-4 border border-slate-200">
+                    <p class="font-bold flex items-center gap-2"><i data-lucide="user" class="w-4 h-4"></i> <span id="drawer-name">Jane Doe</span></p>
+                    <p class="text-sm opacity-70 flex items-center gap-2 mt-1"><i data-lucide="mail" class="w-4 h-4"></i> <span id="drawer-email">jane@example.com</span></p>
+                    <p class="text-sm opacity-70 flex items-center gap-2 mt-1"><i data-lucide="phone" class="w-4 h-4"></i> <span id="drawer-phone">555-0199</span></p>
+                </div>
+            </div>
+
+            <div>
+                <label class="block mono text-[10px] uppercase font-black text-slate-400 tracking-widest mb-1">Location Details</label>
+                <p id="drawer-address" class="font-bold"></p>
+                <p id="drawer-borough" class="text-sm text-slate-500"></p>
+            </div>
+
+            <div>
+                <label class="block mono text-[10px] uppercase font-black text-slate-400 tracking-widest mb-1">Description</label>
+                <p id="drawer-description" class="text-sm leading-relaxed p-4 bg-slate-50 border border-slate-200"></p>
+            </div>
+
+            <hr class="border-t-2 border-navy">
+
+            <!-- Admin Actions -->
+            <div class="space-y-6">
+                <h3 class="mono text-sm font-bold uppercase">Executive Decision</h3>
+                <div>
+                    <label class="block text-xs font-bold mb-2">Update Resolution Status</label>
+                    <select id="update-status" class="brutalist-input bg-white">
+                        <option>Pending</option>
+                        <option>In Progress</option>
+                        <option>Resolved</option>
+                        <option>Closed</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-2">Administrative Notes</label>
+                    <textarea id="update-notes" rows="3" class="brutalist-input" placeholder="Enter resolution details or department notes..."></textarea>
+                </div>
+                <div class="flex gap-4">
+                    <button onclick="saveUpdate()" class="brutalist-button py-3 flex-grow bg-green-600 border-green-700">Save Resolution</button>
+                    <button onclick="confirmDelete()" class="brutalist-button py-3 px-6 bg-red-600 border-red-700"><i data-lucide="trash-2" class="w-5 h-5"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Dialog -->
+<div id="delete-dialog" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-navy/80 hidden opacity-0 transition-opacity duration-300">
+    <div class="brutalist-card bg-white p-8 max-w-sm w-full">
+        <h3 class="text-xl font-bold mb-4">Confirm Deletion?</h3>
+        <p class="text-sm text-slate-600 mb-8">This action will permanently purge the record from the municipal server. This action cannot be undone.</p>
+        <div class="flex gap-4">
+            <button onclick="closeDelete()" class="brutalist-button bg-white !text-navy flex-grow">Cancel</button>
+            <button onclick="executeDelete()" class="brutalist-button bg-red-600 border-red-700 flex-grow">Purge Record</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let activeId = null;
+
+    function renderTable() {
+        const complaints = window.CitizenStore.getComplaints();
+        const search = document.getElementById('filter-search').value.toLowerCase();
+        const borough = document.getElementById('filter-borough').value;
+        const category = document.getElementById('filter-category').value;
+        const status = document.getElementById('filter-status').value;
+
+        const filtered = complaints.filter(c => {
+            const matchSearch = c.id.toLowerCase().includes(search) || c.description.toLowerCase().includes(search);
+            const matchBorough = borough === 'all' || c.borough === borough;
+            const matchCategory = category === 'all' || c.category === category;
+            const matchStatus = status === 'all' || c.status === status;
+            return matchSearch && matchBorough && matchCategory && matchStatus;
+        });
+
+        const tbody = document.getElementById('complaints-table-body');
+        tbody.innerHTML = '';
+
+        filtered.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.className = 'border-b border-slate-100 hover:bg-off-white transition-colors cursor-pointer group';
+            tr.onclick = (e) => {
+                if (e.target.closest('button')) return;
+                openDrawer(item.id);
+            };
+            
+            const statusClass = {
+                'Pending': 'bg-amber/10 text-amber border-amber',
+                'In Progress': 'bg-blue-50 text-blue-600 border-blue-600',
+                'Resolved': 'bg-green-50 text-green-600 border-green-600',
+                'Closed': 'bg-slate-50 text-slate-400 border-slate-400'
+            }[item.status];
+
+            tr.innerHTML = `
+                <td class="p-4 mono font-bold">${item.id}</td>
+                <td class="p-4"><span class="bg-navy text-white text-[10px] px-2 py-0.5 mono uppercase tracking-widest">${item.category}</span></td>
+                <td class="p-4 font-medium">${item.borough}</td>
+                <td class="p-4"><span class="px-2 py-0.5 font-black text-[10px] uppercase border ${statusClass}">${item.status}</span></td>
+                <td class="p-4 text-xs opacity-60">${new Date(item.createdAt).toLocaleDateString()}</td>
+                <td class="p-4">
+                    <button class="brutalist-button py-1 px-3 text-[10px] bg-navy group-hover:bg-amber group-hover:!text-navy transition-colors">Details</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function openDrawer(id) {
+        activeId = id;
+        const complaints = window.CitizenStore.getComplaints();
+        const item = complaints.find(c => c.id === id);
+        
+        document.getElementById('drawer-id-label').textContent = item.id;
+        document.getElementById('drawer-name').textContent = item.name;
+        document.getElementById('drawer-email').textContent = item.email;
+        document.getElementById('drawer-phone').textContent = item.phone;
+        document.getElementById('drawer-category').textContent = item.category;
+        document.getElementById('drawer-borough').textContent = item.borough;
+        document.getElementById('drawer-address').textContent = item.address;
+        document.getElementById('drawer-description').textContent = item.description;
+        document.getElementById('update-status').value = item.status;
+        document.getElementById('update-notes').value = item.adminNotes || '';
+
+        const pill = document.getElementById('drawer-status-pill');
+        pill.textContent = item.status;
+        pill.className = `inline-block px-3 py-1 font-bold text-xs border-2 uppercase ${ {
+            'Pending': 'border-amber text-amber',
+            'In Progress': 'border-blue-600 text-blue-600',
+            'Resolved': 'border-green-600 text-green-600',
+            'Closed': 'border-slate-400 text-slate-400'
+        }[item.status] }`;
+
+        const overlay = document.getElementById('drawer-overlay');
+        const drawer = document.getElementById('drawer');
+        overlay.classList.remove('hidden');
+        setTimeout(() => {
+            overlay.classList.add('opacity-100');
+            drawer.classList.remove('translate-x-full');
+        }, 10);
+    }
+
+    function closeDrawer() {
+        const overlay = document.getElementById('drawer-overlay');
+        const drawer = document.getElementById('drawer');
+        overlay.classList.remove('opacity-100');
+        drawer.classList.add('translate-x-full');
+        setTimeout(() => {
+            overlay.classList.add('hidden');
+        }, 300);
+    }
+
+    function saveUpdate() {
+        const updates = {
+            status: document.getElementById('update-status').value,
+            adminNotes: document.getElementById('update-notes').value
+        };
+        window.CitizenStore.updateComplaint(activeId, updates);
+        renderTable();
+        closeDrawer();
+    }
+
+    function confirmDelete() {
+        const dialog = document.getElementById('delete-dialog');
+        dialog.classList.remove('hidden');
+        setTimeout(() => dialog.classList.add('opacity-100'), 10);
+    }
+
+    function closeDelete() {
+        const dialog = document.getElementById('delete-dialog');
+        dialog.classList.remove('opacity-100');
+        setTimeout(() => dialog.classList.add('hidden'), 300);
+    }
+
+    function executeDelete() {
+        window.CitizenStore.deleteComplaint(activeId);
+        renderTable();
+        closeDelete();
+        closeDrawer();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const auth = window.CitizenStore.getAuth();
+        if (!auth.isAuthenticated) {
+            window.location.href = '/admin/login';
+            return;
+        }
+        renderTable();
+        lucide.createIcons();
+    });
+</script>
+{% endblock %}

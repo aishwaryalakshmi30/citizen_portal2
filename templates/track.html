@@ -1,0 +1,201 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<section class="py-16 bg-navy text-white border-b-4 border-amber">
+    <div class="container mx-auto px-4 text-center">
+        <h1 class="text-4xl md:text-6xl font-bold tracking-tighter mb-4">Track Service Status</h1>
+        <p class="text-slate-300 max-w-xl mx-auto">Monitor the live progression of your filed request. Enter your unique SR reference number below to retrieve department data.</p>
+    </div>
+</section>
+
+<section class="py-20 flex-grow">
+    <div class="container mx-auto px-4 max-w-3xl">
+        <!-- Search Box -->
+        <div class="brutalist-card bg-white p-8 mb-12">
+            <label class="block mono text-xs font-bold uppercase mb-4 tracking-widest text-navy">Reference Number Lookup</label>
+            <div class="flex flex-col md:flex-row gap-4">
+                <input type="text" id="track-input" class="brutalist-input text-xl mono" placeholder="SR-2025-XXXXX">
+                <button onclick="handleTrack()" class="brutalist-button py-3 px-8 flex items-center justify-center gap-2">
+                    <i data-lucide="search" class="w-5 h-5"></i> Search
+                </button>
+            </div>
+        </div>
+
+        <!-- Initial Placeholder -->
+        <div id="no-result" class="text-center py-20 border-2 border-dashed border-slate-300">
+            <i data-lucide="file-search" class="w-12 h-12 text-slate-300 mx-auto mb-4"></i>
+            <p class="text-slate-400 font-bold uppercase tracking-widest text-sm">Waiting for valid reference number...</p>
+        </div>
+
+        <!-- Result Container (Hidden) -->
+        <div id="track-result" class="hidden space-y-8">
+            <!-- Status Timeline -->
+            <div class="brutalist-card bg-white p-12">
+                <div class="flex flex-col md:flex-row justify-between items-center gap-12 relative">
+                    <!-- Progress Line -->
+                    <div class="absolute h-1 bg-slate-100 top-1/2 left-0 right-0 -translate-y-1/2 hidden md:block"></div>
+                    <div id="progress-indicator" class="absolute h-1 bg-navy top-1/2 left-0 -translate-y-1/2 hidden md:block transition-all duration-1000" style="width: 0%"></div>
+                    
+                    <!-- Steps -->
+                    <div class="step-item relative z-10 text-center" data-step="Pending">
+                        <div class="w-12 h-12 bg-white border-2 border-navy flex items-center justify-center mx-auto mb-3 transition-colors duration-500">
+                            <i data-lucide="file-plus" class="w-6 h-6"></i>
+                        </div>
+                        <span class="text-[10px] uppercase font-bold tracking-widest">Pending</span>
+                    </div>
+                    <div class="step-item relative z-10 text-center" data-step="In Progress">
+                        <div class="w-12 h-12 bg-white border-2 border-slate-200 flex items-center justify-center mx-auto mb-3 transition-colors duration-500">
+                            <i data-lucide="refresh-cw" class="w-6 h-6"></i>
+                        </div>
+                        <span class="text-[10px] uppercase font-bold tracking-widest text-slate-300">In Progress</span>
+                    </div>
+                    <div class="step-item relative z-10 text-center" data-step="Resolved">
+                        <div class="w-12 h-12 bg-white border-2 border-slate-200 flex items-center justify-center mx-auto mb-3 transition-colors duration-500">
+                            <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                        </div>
+                        <span class="text-[10px] uppercase font-bold tracking-widest text-slate-300">Resolved</span>
+                    </div>
+                    <div class="step-item relative z-10 text-center" data-step="Closed">
+                        <div class="w-12 h-12 bg-white border-2 border-slate-200 flex items-center justify-center mx-auto mb-3 transition-colors duration-500">
+                            <i data-lucide="archive" class="w-6 h-6"></i>
+                        </div>
+                        <span class="text-[10px] uppercase font-bold tracking-widest text-slate-300">Closed</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Request Details -->
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="brutalist-card bg-white p-8">
+                    <h3 class="mono text-amber font-bold text-sm mb-6 border-b border-slate-100 pb-2">Request Information</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <span class="block text-[10px] uppercase font-black text-slate-400 tracking-widest">Category</span>
+                            <span id="detail-category" class="font-bold"></span>
+                        </div>
+                        <div>
+                            <span class="block text-[10px] uppercase font-black text-slate-400 tracking-widest">Borough / Location</span>
+                            <span id="detail-location" class="font-bold"></span>
+                        </div>
+                        <div>
+                            <span class="block text-[10px] uppercase font-black text-slate-400 tracking-widest">Description</span>
+                            <span id="detail-description" class="text-sm"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="brutalist-card bg-navy text-white p-8">
+                    <h3 class="mono text-amber font-bold text-sm mb-6 border-b border-navy-light pb-2">Official Timeline</h3>
+                    <div class="space-y-6 relative ml-6">
+                        <!-- Timeline dots -->
+                        <div class="absolute h-full w-0.5 bg-amber left-[-20px] top-2"></div>
+                        <div>
+                            <div class="absolute w-3 h-3 bg-amber border-2 border-navy rounded-full left-[-25px] top-1"></div>
+                            <span id="detail-date" class="block text-[10px] uppercase font-black text-amber tracking-widest">Jan 12, 2025</span>
+                            <span class="font-bold text-sm">Request received and serialized into system.</span>
+                        </div>
+                        <div id="admin-note-container" class="hidden">
+                            <div class="absolute w-3 h-3 bg-amber border-2 border-navy rounded-full left-[-25px] top-1"></div>
+                            <span class="block text-[10px] uppercase font-black text-amber tracking-widest">LATEST UPDATE</span>
+                            <span id="detail-notes" class="text-sm font-medium italic"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="error-message" class="hidden brutalist-card bg-red-50 border-red-800 text-red-800 p-6 text-center">
+            <p class="font-bold uppercase tracking-widest text-sm">Error: Invalid Reference Number</p>
+            <p class="text-xs opacity-70">Please check your record and try again.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function handleTrack() {
+        const input = document.getElementById('track-input').value.trim();
+        const complaints = window.CitizenStore.getComplaints();
+        const item = complaints.find(c => c.id === input);
+        
+        const noResult = document.getElementById('no-result');
+        const trackResult = document.getElementById('track-result');
+        const errorMsg = document.getElementById('error-message');
+
+        if (!item) {
+            noResult.classList.add('hidden');
+            trackResult.classList.add('hidden');
+            errorMsg.classList.remove('hidden');
+            return;
+        }
+
+        errorMsg.classList.add('hidden');
+        noResult.classList.add('hidden');
+        trackResult.classList.remove('hidden');
+
+        // Populate details
+        document.getElementById('detail-category').textContent = item.category;
+        document.getElementById('detail-location').textContent = `${item.borough} — ${item.address}`;
+        document.getElementById('detail-description').textContent = item.description;
+        document.getElementById('detail-date').textContent = new Date(item.createdAt).toLocaleDateString(undefined, {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+
+        const noteContainer = document.getElementById('admin-note-container');
+        if (item.adminNotes) {
+            noteContainer.classList.remove('hidden');
+            document.getElementById('detail-notes').textContent = item.adminNotes;
+        } else {
+            noteContainer.classList.add('hidden');
+        }
+
+        // Timeline Logic
+        const statusMap = {
+            'Pending': 0,
+            'In Progress': 33,
+            'Resolved': 66,
+            'Closed': 100
+        };
+        const steps = ['Pending', 'In Progress', 'Resolved', 'Closed'];
+        const currentIdx = steps.indexOf(item.status);
+        
+        document.getElementById('progress-indicator').style.width = statusMap[item.status] + '%';
+
+        const stepItems = document.querySelectorAll('.step-item');
+        stepItems.forEach(step => {
+            const stepName = step.getAttribute('data-step');
+            const stepIdx = steps.indexOf(stepName);
+            const iconBox = step.querySelector('div');
+            const label = step.querySelector('span');
+
+            if (stepIdx <= currentIdx) {
+                iconBox.classList.remove('border-slate-200', 'text-slate-200');
+                iconBox.classList.add('bg-navy', 'text-white', 'border-navy');
+                label.classList.remove('text-slate-300');
+                label.classList.add('text-navy');
+            } else {
+                iconBox.classList.remove('bg-navy', 'text-white', 'border-navy');
+                iconBox.classList.add('bg-white', 'border-slate-200', 'text-slate-300');
+                label.classList.remove('text-navy');
+                label.classList.add('text-slate-300');
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const ref = urlParams.get('ref');
+        if (ref) {
+            document.getElementById('track-input').value = ref;
+            handleTrack();
+        }
+    });
+
+    document.getElementById('track-input').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') handleTrack();
+    });
+</script>
+{% endblock %}
